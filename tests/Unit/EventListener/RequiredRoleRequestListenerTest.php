@@ -14,31 +14,6 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 class RequiredRoleRequestListenerTest extends TestCase
 {
-    private function getConfigurationProvider(?string $requiredRole): ConfigurationProvider
-    {
-        return new ConfigurationProvider(
-            apiPrefix: '/api',
-            consolePath: 'bin/console',
-            enableAsync: false,
-            defaultTimeout: null,
-            defaultTimeLimit: null,
-            defaultMemoryLimit: null,
-            enabledAdminDashboard: false,
-            enabledDashboardLiveStatus: true,
-            requiredRole: $requiredRole
-        );
-    }
-
-    private function createEvent(
-        string $route = 'danilovl_web_command_dashboard_index',
-        int $requestType = HttpKernelInterface::MAIN_REQUEST
-    ): RequestEvent {
-        $request = Request::create('http://localhost/');
-        $request->attributes->set('_route', $route);
-
-        return new RequestEvent($this->createStub(HttpKernelInterface::class), $request, $requestType);
-    }
-
     public function testWithoutRequiredRoleDoesNothing(): void
     {
         $authorizationChecker = $this->createMock(AuthorizationCheckerInterface::class);
@@ -50,7 +25,7 @@ class RequiredRoleRequestListenerTest extends TestCase
         $this->addToAssertionCount(1);
     }
 
-    public function testWithoutRequiredRoleAndSecurityDoesNothing(): void
+    public function testNoRoleNoSecurityDoesNothing(): void
     {
         $listener = new RequiredRoleRequestListener($this->getConfigurationProvider(null));
         $listener($this->createEvent());
@@ -125,5 +100,30 @@ class RequiredRoleRequestListenerTest extends TestCase
         $this->expectExceptionMessage('symfony/security-bundle');
 
         $listener($this->createEvent());
+    }
+
+    private function getConfigurationProvider(?string $requiredRole): ConfigurationProvider
+    {
+        return new ConfigurationProvider(
+            apiPrefix: '/api',
+            consolePath: 'bin/console',
+            enableAsync: false,
+            defaultTimeout: null,
+            defaultTimeLimit: null,
+            defaultMemoryLimit: null,
+            enabledAdminDashboard: false,
+            enabledDashboardLiveStatus: true,
+            requiredRole: $requiredRole
+        );
+    }
+
+    private function createEvent(
+        string $route = 'danilovl_web_command_dashboard_index',
+        int $requestType = HttpKernelInterface::MAIN_REQUEST
+    ): RequestEvent {
+        $request = Request::create('http://localhost/');
+        $request->attributes->set('_route', $route);
+
+        return new RequestEvent($this->createStub(HttpKernelInterface::class), $request, $requestType);
     }
 }

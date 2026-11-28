@@ -50,8 +50,9 @@ class CommandTest extends TestCase
         $this->assertEquals(['--test'], $json['parameters']);
     }
 
-    public function testCustomParametersAreForbiddenByDefault(): void
+    public function testCustomParametersForbidden(): void
     {
-        $this->assertFalse((new Command)->isAllowCustomParameters());
+        $isAllowCustomParameters = (new Command)->isAllowCustomParameters();
+        $this->assertFalse($isAllowCustomParameters);
     }
 }

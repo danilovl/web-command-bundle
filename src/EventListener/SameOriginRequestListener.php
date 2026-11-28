@@ -40,10 +40,11 @@ final readonly class SameOriginRequestListener
         $isForbiddenOrigin = $origin !== null && $origin !== $request->getSchemeAndHttpHost();
 
         if ($isForbiddenFetchSite || $isForbiddenOrigin) {
-            $event->setResponse(new JsonResponse(
+            $jsonResponse = new JsonResponse(
                 data: ['error' => 'Cross-site request is not allowed'],
                 status: Response::HTTP_FORBIDDEN
-            ));
+            );
+            $event->setResponse($jsonResponse);
         }
     }
 }

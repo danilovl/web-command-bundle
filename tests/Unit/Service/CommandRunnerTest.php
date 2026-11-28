@@ -228,31 +228,7 @@ class CommandRunnerTest extends TestCase
         $commandRunner->run($command);
     }
 
-    private function createFixtureRunner(
-        ?int $defaultTimeout = 300,
-        ?int $defaultTimeLimit = 300,
-        bool $withSecurity = true
-    ): CommandRunner {
-        $configurationProvider = new ConfigurationProvider(
-            apiPrefix: '/api',
-            consolePath: dirname(__DIR__, 2) . '/Fixtures/console.php',
-            enableAsync: true,
-            defaultTimeout: $defaultTimeout,
-            defaultTimeLimit: $defaultTimeLimit,
-            defaultMemoryLimit: null,
-            enabledAdminDashboard: true,
-            enabledDashboardLiveStatus: true
-        );
-
-        return new CommandRunner(
-            $configurationProvider,
-            $this->entityManager,
-            $this->eventDispatcher,
-            $withSecurity ? $this->security : null
-        );
-    }
-
-    public function testRunWithoutSecuritySavesAnonymousMetaInfo(): void
+    public function testRunWithoutSecuritySavesAnonymous(): void
     {
         $commandRunner = $this->createFixtureRunner(withSecurity: false);
 
@@ -279,10 +255,11 @@ class CommandRunnerTest extends TestCase
     public function testRunWithSecuritySavesUserMetaInfo(): void
     {
         $commandRunner = $this->createFixtureRunner();
+        $inMemoryUser = new InMemoryUser('admin', null);
 
         $this->security
             ->method('getUser')
-            ->willReturn(new InMemoryUser('admin', null));
+            ->willReturn($inMemoryUser);
 
         $command = new Command;
         $command->setCommand('ok');
@@ -301,7 +278,7 @@ class CommandRunnerTest extends TestCase
         $this->assertSame(['userIdentifier' => 'admin'], $histories[0]->getMetaInfo());
     }
 
-    public function testRunTruncatesStoredOutputAndErrorMessage(): void
+    public function testRunTruncatesStoredOutput(): void
     {
         $commandRunner = $this->createFixtureRunner();
 
@@ -329,7 +306,7 @@ class CommandRunnerTest extends TestCase
         $this->assertSame($output, $histories[0]->getErrorMessage());
     }
 
-    public function testRunDoesNotStoreOutputInErrorMessageWhenSaveOutputDisabled(): void
+    public function testRunHidesOutputWhenSaveOff(): void
     {
         $commandRunner = $this->createFixtureRunner();
 
@@ -386,5 +363,29 @@ class CommandRunnerTest extends TestCase
         $this->expectException(ProcessTimedOutException::class);
 
         $commandRunner->run($command, timeout: 1);
+    }
+
+    private function createFixtureRunner(
+        ?int $defaultTimeout = 300,
+        ?int $defaultTimeLimit = 300,
+        bool $withSecurity = true
+    ): CommandRunner {
+        $configurationProvider = new ConfigurationProvider(
+            apiPrefix: '/api',
+            consolePath: dirname(__DIR__, 2) . '/Fixtures/console.php',
+            enableAsync: true,
+            defaultTimeout: $defaultTimeout,
+            defaultTimeLimit: $defaultTimeLimit,
+            defaultMemoryLimit: null,
+            enabledAdminDashboard: true,
+            enabledDashboardLiveStatus: true
+        );
+
+        return new CommandRunner(
+            $configurationProvider,
+            $this->entityManager,
+            $this->eventDispatcher,
+            $withSecurity ? $this->security : null
+        );
     }
 }

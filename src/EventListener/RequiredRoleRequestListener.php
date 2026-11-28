@@ -35,8 +35,9 @@ final readonly class RequiredRoleRequestListener
         if ($this->authorizationChecker === null) {
             throw new LogicException('Option "required_role" requires "symfony/security-bundle".');
         }
+        $isGranted = $this->authorizationChecker->isGranted($requiredRole);
 
-        if (!$this->authorizationChecker->isGranted($requiredRole)) {
+        if (!$isGranted) {
             $exception = new AccessDeniedException;
             $exception->setAttributes([$requiredRole]);
 

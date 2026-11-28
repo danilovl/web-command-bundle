@@ -21,6 +21,7 @@ use PHPUnit\Framework\Attributes\{
 };
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Generator;
 
 #[AllowMockObjectsWithoutExpectations]
 class CommandControllerTest extends TestCase
@@ -39,22 +40,6 @@ class CommandControllerTest extends TestCase
         $this->messageBus = $this->createMock(MessageBusInterface::class);
         $this->commandRunner = $this->createMock(CommandRunner::class);
         $this->commandService = $this->createMock(CommandService::class);
-    }
-
-    private function getConfigurationProvider(
-        bool $enableAsync = true,
-        int $defaultTimeout = 300
-    ): ConfigurationProvider {
-        return new ConfigurationProvider(
-            apiPrefix: '/api',
-            consolePath: 'bin/console',
-            enableAsync: $enableAsync,
-            defaultTimeout: $defaultTimeout,
-            defaultTimeLimit: 300,
-            defaultMemoryLimit: '512M',
-            enabledAdminDashboard: true,
-            enabledDashboardLiveStatus: true
-        );
     }
 
     public function testRunAccessDenied(): void
@@ -203,7 +188,7 @@ class CommandControllerTest extends TestCase
         $this->assertStringContainsString('ok', (string) $response->getContent());
     }
 
-    public function testRunSuccessSynchronousWithCustomTimeout(): void
+    public function testRunSyncWithCustomTimeout(): void
     {
         $command = new Command;
         $command->setId(1);
@@ -320,25 +305,14 @@ class CommandControllerTest extends TestCase
             commandService: $this->commandService,
             configurationProvider: $this->getConfigurationProvider(defaultTimeout: 300)
         );
+        $runCommandDto = new RunCommandDto([], $requestedTimeout);
 
-        $response = $controller->run($command, new RunCommandDto([], $requestedTimeout));
+        $response = $controller->run($command, $runCommandDto);
 
         $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
     }
 
-    /**
-     * @return iterable<string, array{int|null, int}>
-     */
-    public static function timeoutProvider(): iterable
-    {
-        yield 'not requested' => [null, 300];
-        yield 'within limit' => [120, 120];
-        yield 'above limit' => [100_000, 300];
-        yield 'zero' => [0, 1];
-        yield 'negative' => [-10, 1];
-    }
-
-    public function testRunTimeoutUsesFallbackWithoutConfiguration(): void
+    public function testRunTimeoutFallsBack(): void
     {
         $command = new Command;
         $command->setId(1);
@@ -355,30 +329,32 @@ class CommandControllerTest extends TestCase
             ->method('run')
             ->with($command, [], 300)
             ->willReturn(['output' => 'ok', 'exitCode' => 0, 'duration' => '1.0000']);
+        $configurationProvider = new ConfigurationProvider(
+            apiPrefix: '/api',
+            consolePath: 'bin/console',
+            enableAsync: false,
+            defaultTimeout: null,
+            defaultTimeLimit: null,
+            defaultMemoryLimit: null,
+            enabledAdminDashboard: false,
+            enabledDashboardLiveStatus: true
+        );
 
         $controller = new CommandController(
             entityManager: $this->entityManager,
             messageBus: $this->messageBus,
             commandRunner: $this->commandRunner,
             commandService: $this->commandService,
-            configurationProvider: new ConfigurationProvider(
-                apiPrefix: '/api',
-                consolePath: 'bin/console',
-                enableAsync: false,
-                defaultTimeout: null,
-                defaultTimeLimit: null,
-                defaultMemoryLimit: null,
-                enabledAdminDashboard: false,
-                enabledDashboardLiveStatus: true
-            )
+            configurationProvider: $configurationProvider
         );
+        $runCommandDto = new RunCommandDto([], 1_000);
 
-        $response = $controller->run($command, new RunCommandDto([], 1_000));
+        $response = $controller->run($command, $runCommandDto);
 
         $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
     }
 
-    public function testRunCustomParametersAreForbiddenByDefault(): void
+    public function testRunForbidsCustomParameters(): void
     {
         $command = new Command;
         $command->setId(1);
@@ -414,5 +390,33 @@ class CommandControllerTest extends TestCase
 
         $this->assertCount(1, $attributes);
         $this->assertSame('json', $attributes[0]->newInstance()->acceptFormat);
+    }
+
+    /**
+     * @return Generator<string, array{int|null, int}>
+     */
+    public static function timeoutProvider(): Generator
+    {
+        yield 'not requested' => [null, 300];
+        yield 'within limit' => [120, 120];
+        yield 'above limit' => [100_000, 300];
+        yield 'zero' => [0, 1];
+        yield 'negative' => [-10, 1];
+    }
+
+    private function getConfigurationProvider(
+        bool $enableAsync = true,
+        int $defaultTimeout = 300
+    ): ConfigurationProvider {
+        return new ConfigurationProvider(
+            apiPrefix: '/api',
+            consolePath: 'bin/console',
+            enableAsync: $enableAsync,
+            defaultTimeout: $defaultTimeout,
+            defaultTimeLimit: 300,
+            defaultMemoryLimit: '512M',
+            enabledAdminDashboard: true,
+            enabledDashboardLiveStatus: true
+        );
     }
 }

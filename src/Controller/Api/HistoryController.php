@@ -32,7 +32,8 @@ final readonly class HistoryController
     )]
     public function list(Request $request, Command $command): JsonResponse
     {
-        if (!$this->commandService->isGranted($command)) {
+        $isGranted = $this->commandService->isGranted($command);
+        if (!$isGranted) {
             return $this->createAccessDeniedResponse();
         }
 
@@ -68,7 +69,8 @@ final readonly class HistoryController
     )]
     public function get(History $history): JsonResponse
     {
-        if (!$this->commandService->isGranted($history->getCommand())) {
+        $isGranted = $this->commandService->isGranted($history->getCommand());
+        if (!$isGranted) {
             return $this->createAccessDeniedResponse();
         }
 

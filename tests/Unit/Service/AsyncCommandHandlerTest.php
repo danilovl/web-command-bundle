@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\{
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Generator;
 
 #[AllowMockObjectsWithoutExpectations]
 class AsyncCommandHandlerTest extends TestCase
@@ -41,23 +42,6 @@ class AsyncCommandHandlerTest extends TestCase
         $this->handler = new AsyncCommandHandler($this->commandRunner, $this->entityManager, $this->jobRepository);
     }
 
-    private function createJob(): Job
-    {
-        $command = new Command;
-        $command->setName('test');
-        $command->setCommand('test:command');
-
-        $job = new Job($command, ['--arg']);
-        $job->setId(1);
-
-        $this->jobRepository
-            ->method('find')
-            ->with(1)
-            ->willReturn($job);
-
-        return $job;
-    }
-
     #[DataProvider('exitCodeProvider')]
     public function testStatusByExitCode(?int $exitCode, string $expectedStatus): void
     {
@@ -76,17 +60,6 @@ class AsyncCommandHandlerTest extends TestCase
         ($this->handler)(new RunCommandMessage(1));
 
         $this->assertSame($expectedStatus, $job->getStatus());
-    }
-
-    /**
-     * @return iterable<string, array{int|null, string}>
-     */
-    public static function exitCodeProvider(): iterable
-    {
-        yield 'success' => [0, 'completed'];
-        yield 'error' => [1, 'failed'];
-        yield 'cancelled' => [-1, 'failed'];
-        yield 'unknown' => [null, 'failed'];
     }
 
     public function testExceptionMarksJobFailed(): void
@@ -131,5 +104,33 @@ class AsyncCommandHandlerTest extends TestCase
             ->method('run');
 
         ($this->handler)(new RunCommandMessage(1));
+    }
+
+    /**
+     * @return Generator<string, array{int|null, string}>
+     */
+    public static function exitCodeProvider(): Generator
+    {
+        yield 'success' => [0, 'completed'];
+        yield 'error' => [1, 'failed'];
+        yield 'cancelled' => [-1, 'failed'];
+        yield 'unknown' => [null, 'failed'];
+    }
+
+    private function createJob(): Job
+    {
+        $command = new Command;
+        $command->setName('test');
+        $command->setCommand('test:command');
+
+        $job = new Job($command, ['--arg']);
+        $job->setId(1);
+
+        $this->jobRepository
+            ->method('find')
+            ->with(1)
+            ->willReturn($job);
+
+        return $job;
     }
 }

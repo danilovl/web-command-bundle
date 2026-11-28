@@ -66,8 +66,9 @@ final readonly class CommandController
                 status: $notFoundStatus
             );
         }
+        $isGranted = $this->commandService->isGranted($command);
 
-        if (!$this->commandService->isGranted($command)) {
+        if (!$isGranted) {
             return new JsonResponse(
                 data: ['error' => 'Access denied'],
                 status: Response::HTTP_FORBIDDEN

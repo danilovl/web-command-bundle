@@ -61,14 +61,6 @@ class JobControllerTest extends TestCase
         $this->assertEquals('running', $data[0]['status']);
     }
 
-    private function createGrantingCommandService(bool $isGranted): CommandService
-    {
-        $commandService = $this->createStub(CommandService::class);
-        $commandService->method('isGranted')->willReturn($isGranted);
-
-        return $commandService;
-    }
-
     public function testStatusAccessDenied(): void
     {
         $command = new Command;
@@ -115,5 +107,13 @@ class JobControllerTest extends TestCase
 
         $this->assertCount(1, $data);
         $this->assertSame(1, $data[0]['id']);
+    }
+
+    private function createGrantingCommandService(bool $isGranted): CommandService
+    {
+        $commandService = $this->createStub(CommandService::class);
+        $commandService->method('isGranted')->willReturn($isGranted);
+
+        return $commandService;
     }
 }

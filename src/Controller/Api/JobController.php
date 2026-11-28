@@ -26,10 +26,11 @@ final readonly class JobController
     )]
     public function active(): JsonResponse
     {
-        $activeJobs = array_values(array_filter(
+        $filtered = array_filter(
             $this->jobRepository->getActiveJobs(),
             fn (Job $job): bool => $this->commandService->isGranted($job->getCommand())
-        ));
+        );
+        $activeJobs = array_values($filtered);
 
         return new JsonResponse($activeJobs);
     }
@@ -42,7 +43,8 @@ final readonly class JobController
     )]
     public function status(Job $job): JsonResponse
     {
-        if (!$this->commandService->isGranted($job->getCommand())) {
+        $isGranted = $this->commandService->isGranted($job->getCommand());
+        if (!$isGranted) {
             return new JsonResponse(
                 data: ['error' => 'Access denied'],
                 status: Response::HTTP_FORBIDDEN

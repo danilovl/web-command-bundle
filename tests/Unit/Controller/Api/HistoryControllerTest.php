@@ -17,34 +17,6 @@ use Symfony\Component\HttpFoundation\{
 
 class HistoryControllerTest extends TestCase
 {
-    private function createCommand(): Command
-    {
-        $command = new Command;
-        $command->setId(1);
-        $command->setName('test');
-        $command->setCommand('test:command');
-        $command->timestampAblePrePersist();
-
-        return $command;
-    }
-
-    private function createHistory(Command $command): History
-    {
-        $history = new History($command, false, 0.1, 1);
-        $history->setId(1);
-        $history->setOutput('secret output');
-
-        return $history;
-    }
-
-    private function createCommandService(bool $isGranted): CommandService
-    {
-        $commandService = $this->createStub(CommandService::class);
-        $commandService->method('isGranted')->willReturn($isGranted);
-
-        return $commandService;
-    }
-
     public function testGetGranted(): void
     {
         $history = $this->createHistory($this->createCommand());
@@ -107,5 +79,33 @@ class HistoryControllerTest extends TestCase
         $response = $controller->list(new Request, $this->createCommand());
 
         $this->assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+    }
+
+    private function createCommand(): Command
+    {
+        $command = new Command;
+        $command->setId(1);
+        $command->setName('test');
+        $command->setCommand('test:command');
+        $command->timestampAblePrePersist();
+
+        return $command;
+    }
+
+    private function createHistory(Command $command): History
+    {
+        $history = new History($command, false, 0.1, 1);
+        $history->setId(1);
+        $history->setOutput('secret output');
+
+        return $history;
+    }
+
+    private function createCommandService(bool $isGranted): CommandService
+    {
+        $commandService = $this->createStub(CommandService::class);
+        $commandService->method('isGranted')->willReturn($isGranted);
+
+        return $commandService;
     }
 }

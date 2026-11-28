@@ -23,8 +23,9 @@ readonly class CommandService
             ['active' => true],
             ['name' => Order::Ascending->value]
         );
+        $filtered = array_filter($commands, [$this, 'isGranted']);
 
-        return array_values(array_filter($commands, [$this, 'isGranted']));
+        return array_values($filtered);
     }
 
     public function isGranted(Command $command): bool
