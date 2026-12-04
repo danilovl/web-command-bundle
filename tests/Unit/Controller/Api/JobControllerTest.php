@@ -3,7 +3,10 @@
 namespace Danilovl\WebCommandBundle\Tests\Unit\Controller\Api;
 
 use Danilovl\WebCommandBundle\Controller\Api\JobController;
-use Danilovl\WebCommandBundle\Entity\{Command, Job};
+use Danilovl\WebCommandBundle\Entity\{
+    Command,
+    Job
+};
 use Danilovl\WebCommandBundle\Repository\JobRepository;
 use Danilovl\WebCommandBundle\Service\CommandService;
 use PHPUnit\Framework\TestCase;

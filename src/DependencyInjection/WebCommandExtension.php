@@ -16,7 +16,8 @@ class WebCommandExtension extends Extension
         $configuration = new Configuration;
         $config = $this->processConfiguration($configuration, $configs);
 
-        $fileLocator = new FileLocator(__DIR__ . '/../Resources/config');
+        $configDir = __DIR__ . '/../Resources/config';
+        $fileLocator = new FileLocator($configDir);
         $loader = new YamlFileLoader($container, $fileLocator);
         $loader->load('services.yaml');
 

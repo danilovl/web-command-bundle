@@ -370,9 +370,10 @@ class CommandRunnerTest extends TestCase
         ?int $defaultTimeLimit = 300,
         bool $withSecurity = true
     ): CommandRunner {
+        $consolePath = dirname(__DIR__, 2) . '/Fixtures/console.php';
         $configurationProvider = new ConfigurationProvider(
             apiPrefix: '/api',
-            consolePath: dirname(__DIR__, 2) . '/Fixtures/console.php',
+            consolePath: $consolePath,
             enableAsync: true,
             defaultTimeout: $defaultTimeout,
             defaultTimeLimit: $defaultTimeLimit,

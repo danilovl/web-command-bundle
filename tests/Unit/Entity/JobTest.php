@@ -2,7 +2,10 @@
 
 namespace Danilovl\WebCommandBundle\Tests\Unit\Entity;
 
-use Danilovl\WebCommandBundle\Entity\{Command, Job};
+use Danilovl\WebCommandBundle\Entity\{
+    Command,
+    Job
+};
 use PHPUnit\Framework\TestCase;
 
 class JobTest extends TestCase

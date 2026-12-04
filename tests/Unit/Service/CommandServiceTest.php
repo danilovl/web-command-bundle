@@ -81,12 +81,14 @@ class CommandServiceTest extends TestCase
             ->method('findBy')
             ->willReturn([$command1, $command2, $command3]);
 
+        $isGrantedMap = [
+            ['ROLE_USER', $command2, null, true],
+            ['ROLE_ADMIN', $command3, null, false],
+        ];
+
         $this->authorizationChecker
             ->method('isGranted')
-            ->willReturnMap([
-                ['ROLE_USER', $command2, null, true],
-                ['ROLE_ADMIN', $command3, null, false],
-            ]);
+            ->willReturnMap($isGrantedMap);
 
         $result = $this->commandService->getPublicCommands();
 
