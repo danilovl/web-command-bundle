@@ -4,7 +4,6 @@ namespace Danilovl\WebCommandBundle\Service;
 
 use Danilovl\WebCommandBundle\Entity\Command;
 use Danilovl\WebCommandBundle\Repository\CommandRepository;
-use Doctrine\Common\Collections\Order;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 readonly class CommandService
@@ -19,10 +18,7 @@ readonly class CommandService
      */
     public function getPublicCommands(): array
     {
-        $commands = $this->commandRepository->findBy(
-            ['active' => true],
-            ['name' => Order::Ascending->value]
-        );
+        $commands = $this->commandRepository->getActiveOrderedByName();
         $filtered = array_filter($commands, [$this, 'isGranted']);
 
         return array_values($filtered);

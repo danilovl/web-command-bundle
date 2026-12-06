@@ -8,7 +8,6 @@ use Danilovl\WebCommandBundle\Entity\{
 };
 use Danilovl\WebCommandBundle\Repository\HistoryRepository;
 use Danilovl\WebCommandBundle\Service\CommandService;
-use Doctrine\Common\Collections\Order;
 use Symfony\Component\HttpFoundation\{
     Request,
     Response,
@@ -44,9 +43,8 @@ final readonly class HistoryController
         $limit = 10;
         $offset = ($page - 1) * $limit;
 
-        $histories = $this->historyRepository->findBy(
-            criteria: $criteria,
-            orderBy: ['createdAt' => Order::Descending->value],
+        $histories = $this->historyRepository->getByCommandLatestFirst(
+            command: $command,
             limit: $limit,
             offset: $offset
         );

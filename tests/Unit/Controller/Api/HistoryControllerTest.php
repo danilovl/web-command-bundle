@@ -53,7 +53,7 @@ class HistoryControllerTest extends TestCase
         $history = $this->createHistory($command);
 
         $historyRepository = $this->createStub(HistoryRepository::class);
-        $historyRepository->method('findBy')->willReturn([$history]);
+        $historyRepository->method('getByCommandLatestFirst')->willReturn([$history]);
         $historyRepository->method('count')->willReturn(11);
 
         $controller = new HistoryController($historyRepository, $this->createCommandService(true));
@@ -72,7 +72,7 @@ class HistoryControllerTest extends TestCase
     public function testListAccessDenied(): void
     {
         $historyRepository = $this->createMock(HistoryRepository::class);
-        $historyRepository->expects($this->never())->method('findBy');
+        $historyRepository->expects($this->never())->method('getByCommandLatestFirst');
 
         $controller = new HistoryController($historyRepository, $this->createCommandService(false));
 

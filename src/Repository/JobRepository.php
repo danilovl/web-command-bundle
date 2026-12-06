@@ -5,6 +5,7 @@ namespace Danilovl\WebCommandBundle\Repository;
 use Danilovl\WebCommandBundle\Entity\Job;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<Job>
@@ -25,7 +26,7 @@ class JobRepository extends ServiceEntityRepository
         $result = $this->createQueryBuilder('j')
             ->where('j.status IN (:statuses)')
             ->setParameter('statuses', ['queued', 'running'])
-            ->orderBy('j.createdAt', 'ASC')
+            ->orderBy('j.createdAt', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 

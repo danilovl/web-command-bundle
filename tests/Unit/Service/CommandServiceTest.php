@@ -78,7 +78,7 @@ class CommandServiceTest extends TestCase
         $command3->setVoterClass('ROLE_ADMIN');
 
         $this->commandRepository
-            ->method('findBy')
+            ->method('getActiveOrderedByName')
             ->willReturn([$command1, $command2, $command3]);
 
         $isGrantedMap = [

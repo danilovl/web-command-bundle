@@ -3,8 +3,8 @@
 namespace Danilovl\WebCommandBundle\Admin;
 
 use Danilovl\WebCommandBundle\Entity\Command;
-use Doctrine\Common\Collections\Order;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\SortOrder;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\{
     TextField,
@@ -31,7 +31,7 @@ class CommandCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Command')
             ->setEntityLabelInPlural('Commands')
             ->setSearchFields(['id', 'name', 'description'])
-            ->setDefaultSort(['id' => Order::Descending->value]);
+            ->setDefaultSort(['id' => SortOrder::DESC]);
     }
 
     public function configureFields(string $pageName): iterable

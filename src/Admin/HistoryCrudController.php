@@ -3,12 +3,12 @@
 namespace Danilovl\WebCommandBundle\Admin;
 
 use Danilovl\WebCommandBundle\Entity\History;
-use Doctrine\Common\Collections\Order;
 use EasyCorp\Bundle\EasyAdminBundle\Config\{
     Crud,
     Action,
     Actions
 };
+use EasyCorp\Bundle\EasyAdminBundle\Config\Option\SortOrder;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\{
     AssociationField,
@@ -35,7 +35,7 @@ class HistoryCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('History')
             ->setEntityLabelInPlural('Histories')
-            ->setDefaultSort(['id' => Order::Descending->value]);
+            ->setDefaultSort(['id' => SortOrder::DESC]);
     }
 
     public function configureActions(Actions $actions): Actions

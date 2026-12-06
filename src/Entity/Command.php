@@ -3,8 +3,8 @@
 namespace Danilovl\WebCommandBundle\Entity;
 
 use Danilovl\WebCommandBundle\Repository\CommandRepository;
-use DateTime;
 use DateTimeImmutable;
+use DateTimeInterface;
 use JsonSerializable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -56,7 +56,7 @@ class Command implements JsonSerializable
     protected DateTimeImmutable $createdAt;
 
     #[ORM\Column(name: 'updated_at', nullable: true)]
-    protected ?DateTime $updatedAt = null;
+    protected ?DateTimeImmutable $updatedAt = null;
 
     #[ORM\PrePersist]
     public function timestampAblePrePersist(): void
@@ -67,7 +67,7 @@ class Command implements JsonSerializable
     #[ORM\PreUpdate]
     public function timestampAblePreUpdate(): void
     {
-        $this->updatedAt = new DateTime;
+        $this->updatedAt = new DateTimeImmutable;
     }
 
     public function __toString(): string
@@ -216,7 +216,7 @@ class Command implements JsonSerializable
         return $this->createdAt;
     }
 
-    public function getUpdatedAt(): ?DateTime
+    public function getUpdatedAt(): ?DateTimeImmutable
     {
         return $this->updatedAt;
     }
@@ -239,7 +239,7 @@ class Command implements JsonSerializable
             'description' => $this->description,
             'parameters' => $this->parameters,
             'createdAt' => $this->createdAt->format(DateTimeImmutable::ATOM),
-            'updatedAt' => $this->updatedAt?->format(DateTime::ATOM),
+            'updatedAt' => $this->updatedAt?->format(DateTimeInterface::ATOM),
         ];
     }
 }
